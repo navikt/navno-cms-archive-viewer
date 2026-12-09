@@ -1,0 +1,60 @@
+---
+apiVersion: nais.io/v1alpha1
+kind: Application
+metadata:
+  name: navno-cms-archive-viewer
+  namespace: navno
+  labels:
+    team: navno
+spec:
+  image: {{image}}
+  # adapter-node listens on PORT, which is 3000 when it is not set
+  port: 3000
+  # Both answer without asking OpenSearch (src/routes/internal/[check]/+server.ts)
+  liveness:
+    path: /internal/alive
+    initialDelay: 5
+  readiness:
+    path: /internal/ready
+    initialDelay: 5
+  observability:
+    autoInstrumentation:
+      enabled: true
+      runtime: nodejs
+  replicas:
+    min: 1
+    max: 1
+  # The login is the ansatt domain's. The app has none of its own (S13 in FEATURES-viewer.md)
+  ingresses:
+    - {{appOrigin}}
+  env:
+    # The origin that users reach the app at. adapter-node reads it. Without it the app takes the protocol to be https
+    - name: ORIGIN
+      value: {{appOrigin}}
+    # Which archive the viewer reads: replay-test- in dev is the test archive of the replay job
+    - name: ARCHIVE_INDEX_PREFIX
+      value: {{archiveIndexPrefix}}
+    - name: PDF_GENERATOR_URL
+      value: http://navno-cms-archive-pdf-generator
+    # The bucket with the bytes of the files that the indices above list. The viewer reads it with a token from the
+    # metadata server of the pod (src/lib/server/bucketFileStore.ts). Nothing here gives the app access to the bucket:
+    # that is the grant, or the public bucket, of D7 in FEATURES-viewer.md
+    - name: ARCHIVE_BUCKET
+      value: gs://{{archiveBucket}}
+  # The OpenSearch instance of the archive. Nais sets OPEN_SEARCH_URI, OPEN_SEARCH_USERNAME and OPEN_SEARCH_PASSWORD
+  openSearch:
+    instance: cms-archive-prototype
+    access: read
+  accessPolicy:
+    outbound:
+      rules:
+        - application: navno-cms-archive-pdf-generator
+      external:
+        - host: storage.googleapis.com
+  # Not measured. The ingester's values
+  resources:
+    limits:
+      memory: 512Mi
+    requests:
+      cpu: 50m
+      memory: 256Mi

@@ -1,0 +1,12 @@
+{
+	// SvelteKit writes `$app/tsconfig` when it starts, and `svelte-kit sync` writes it too. It has the settings that
+	// the code of a SvelteKit app needs.
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"types": ["$app/types", "node"],
+		"erasableSyntaxOnly": true
+	},
+	// `scripts` is not here: it imports the ingester from the folder next to this one, and has `tsconfig.scripts.json`
+	"include": ["src", "test", "*.config.ts"]
+}

@@ -1,0 +1,1777 @@
+/*
+ * The stylesheet of the viewer itself. The archived page in the frame has its own stylesheet, `archive.css` in
+ * navno-cms-archive-ingestion, which the viewer reads from the archive.
+ *
+ * The colours, sizes and spacing are the ones in the mockups, which follow the tokens of Nais Console
+ * (`packages/ui/src/lib/tokens.css` in nais/console-frontend). The font is Source Sans 3 from Nav's CDN, as in
+ * `archive.css`. Without a network the text is shown in Arial.
+ */
+@font-face {
+	font-family: 'Source Sans 3';
+	font-style: normal;
+	font-weight: 400 650;
+	font-display: swap;
+	src: url('https://cdn.nav.no/aksel/fonts/SourceSans3-normal.woff2') format('woff2');
+}
+
+:root {
+	--canvas: #f8fafc;
+	--card: #ffffff;
+	--text: #0f172a;
+	--text-subtle: #334155;
+	--text-muted: #475569;
+	--border: #e2e8f0;
+	--border-strong: #cbd5e1;
+	--border-input: #64748b;
+	--link: #2563eb;
+	--info-surface: #eef3fd;
+	--info-border: #cfddfb;
+	--info-text: #1d4ed8;
+	--success-surface: #ecf8f1;
+	--success-border: #c7e9d4;
+	--success-text: #166534;
+	--warning-surface: #fbf1e6;
+	--warning-border: #f5dcbe;
+	--warning-text: #92400e;
+	--mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--canvas);
+	color: var(--text);
+	font-family: 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+a {
+	color: var(--link);
+}
+
+a:hover {
+	color: var(--info-text);
+}
+
+:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 2px;
+}
+
+/* After a navigation the focus is moved to the body, which shows no outline */
+body:focus {
+	outline: none;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.app {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+/* The bar at the top */
+
+.top-bar {
+	min-height: 56px;
+	padding: 6px 20px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	background: var(--card);
+	border-bottom: 1px solid var(--border);
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	color: var(--text);
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	text-decoration: none;
+}
+
+.top-bar-start {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.top-bar-separator {
+	padding: 0 2px;
+	color: var(--text-muted);
+}
+
+.top-bar-crumb {
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.top-bar-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text);
+	text-decoration: none;
+}
+
+/* The search field of the top bar. The auto margins put it in the middle of the space after "CMS archive". */
+.top-search {
+	flex: 1 1 280px;
+	max-width: 520px;
+	margin: 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 12px;
+	background: var(--canvas);
+	border: 1px solid var(--border-strong);
+	border-radius: 8px;
+	color: var(--text-muted);
+}
+
+/* The frame of a search field shows the focus, and the field itself has none */
+.top-search:focus-within,
+.search-frame:focus-within {
+	outline: 2px solid var(--link);
+	outline-offset: 2px;
+}
+
+.top-search input,
+.search-frame input {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	font: inherit;
+	color: var(--text);
+}
+
+.top-search input {
+	height: 40px;
+}
+
+/* The title of a page */
+
+.page-title {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 16px 24px;
+	background: var(--card);
+	border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.breadcrumb a {
+	color: var(--text-muted);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.breadcrumb-current {
+	font-weight: 500;
+	color: var(--text);
+}
+
+.page-title-row {
+	/* The box of Copy reference is placed by this row, which is as wide as the content: see `.reference-box` */
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 24px;
+}
+
+.page-title-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	min-width: 0;
+}
+
+.page-title h1 {
+	margin: 0;
+	font-size: 28px;
+	line-height: 36px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}
+
+.page-title-meta {
+	margin: 0;
+	font-size: 13px;
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}
+
+.mono {
+	font-family: var(--mono);
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+
+.icon {
+	flex: none;
+}
+
+.tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 24px;
+	padding: 0 8px;
+	border: 1px solid var(--border-strong);
+	border-radius: 6px;
+	background: #f1f5f9;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.tag-on-site {
+	background: var(--success-surface);
+	border-color: var(--success-border);
+	color: var(--success-text);
+}
+
+.tag-redirect {
+	background: var(--info-surface);
+	border-color: var(--info-border);
+	color: var(--info-text);
+}
+
+.page-title-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.external-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 8px;
+	font-weight: 600;
+}
+
+/*
+ * Copy reference: a <details> whose <summary> is the button, and whose box is placed under the title row, by its right
+ * edge, above the panels. The box is not placed by the button: when the row wraps in a narrow window, the button is at
+ * the left, and a box by the right edge of the button would start outside the window.
+ */
+
+.reference summary {
+	gap: 8px;
+	list-style: none;
+}
+
+.reference summary::-webkit-details-marker {
+	display: none;
+}
+
+.reference-box {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 10;
+	/* 100% is the width of the title row */
+	width: min(440px, 100%);
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+}
+
+.reference-box p {
+	margin: 0;
+}
+
+.reference-box [role='status']:empty {
+	display: none;
+}
+
+.reference-copied {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	background: var(--success-surface);
+	border: 1px solid var(--success-border);
+	border-radius: 8px;
+	font-weight: 600;
+	color: var(--success-text);
+}
+
+.reference-failed {
+	padding: 10px 12px;
+	background: var(--warning-surface);
+	border: 1px solid var(--warning-border);
+	border-radius: 8px;
+	font-weight: 600;
+}
+
+.reference-text {
+	padding: 14px;
+	background: var(--canvas);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	font-family: var(--mono);
+	font-size: 13px;
+	line-height: 20px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.reference-note {
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.export-button {
+	gap: 8px;
+}
+
+/*
+ * Screen 7: the dialog "Export as PDF". The server writes it open, and the script makes it modal. Before the script
+ * has loaded it is not modal, so it has no ::backdrop, and a shadow as wide as the window greys the page instead.
+ */
+
+.export-dialog {
+	position: fixed;
+	inset: 0;
+	width: min(640px, calc(100% - 32px));
+	max-height: calc(100% - 32px);
+	margin: auto;
+	padding: 0;
+	overflow: auto;
+	background: var(--card);
+	color: var(--text);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	box-shadow:
+		0 10px 15px -3px rgb(15 23 42 / 8%),
+		0 4px 6px -4px rgb(15 23 42 / 4%);
+}
+
+.export-dialog:not(:modal) {
+	z-index: 20;
+	box-shadow: 0 0 0 100vmax rgb(15 23 42 / 40%);
+}
+
+.export-dialog::backdrop {
+	background: rgb(15 23 42 / 40%);
+}
+
+.export-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 12px 12px 24px;
+	border-bottom: 1px solid var(--border);
+}
+
+.export-head h2 {
+	margin: 0;
+	font-size: 22px;
+	line-height: 30px;
+	font-weight: 600;
+}
+
+.export-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 8px;
+	color: var(--text-muted);
+}
+
+.export-close:hover {
+	color: var(--text);
+	background: var(--canvas);
+}
+
+.export-body {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	padding: 20px 24px 24px;
+}
+
+.export-body p {
+	margin: 0;
+}
+
+.export-page {
+	font-size: 16px;
+}
+
+.export-name {
+	font-weight: 600;
+}
+
+.export-page .mono {
+	color: var(--text-muted);
+}
+
+.export-version {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px 14px;
+	background: var(--info-surface);
+	border: 1px solid var(--info-border);
+	border-radius: 8px;
+}
+
+.export-version-heading {
+	font-weight: 600;
+}
+
+.export-version-note {
+	font-size: 14px;
+	color: var(--text-subtle);
+}
+
+.export-has {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.export-has h3 {
+	margin: 0;
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.export-has ul {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding-left: 20px;
+}
+
+.export-pdfa {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	cursor: pointer;
+}
+
+.export-pdfa input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+}
+
+.export-file {
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.export-file .mono {
+	color: var(--text);
+}
+
+.export-status:empty {
+	display: none;
+}
+
+.export-status p {
+	padding: 10px 12px;
+	background: var(--canvas);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	font-weight: 600;
+}
+
+.export-status .export-made {
+	background: var(--success-surface);
+	border-color: var(--success-border);
+	color: var(--success-text);
+}
+
+.export-status .export-failed {
+	background: var(--warning-surface);
+	border-color: var(--warning-border);
+}
+
+.export-foot {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 16px 24px;
+	background: var(--canvas);
+	border-top: 1px solid var(--border);
+}
+
+.export-foot .button {
+	padding: 0 16px;
+}
+
+.export-submit {
+	gap: 8px;
+	height: 44px;
+	padding: 0 18px;
+	font-size: 15px;
+}
+
+.export-submit:disabled {
+	background: var(--text-muted);
+	cursor: default;
+}
+
+/* The three panels */
+
+.page-view {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.panels {
+	flex: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 24px;
+	padding: 24px;
+}
+
+.panel {
+	flex: 1 1 320px;
+	height: 820px;
+	display: flex;
+	flex-direction: column;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.panel-page {
+	flex: 999 1 520px;
+	min-width: 0;
+}
+
+.panel h2 {
+	margin: 0;
+	font-size: 17px;
+	line-height: 24px;
+	font-weight: 600;
+}
+
+/* The history */
+
+.history-head {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	border-bottom: 1px solid var(--border);
+}
+
+.history-heading {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.muted {
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.field label {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.field-row {
+	display: flex;
+	gap: 8px;
+}
+
+.field input {
+	flex: 1;
+	min-width: 0;
+	height: 44px;
+	padding: 0 10px;
+	background: var(--card);
+	border: 1px solid var(--border-input);
+	border-radius: 8px;
+	font: inherit;
+	color: var(--text);
+}
+
+/* A field with what is not a date, in `DateField.svelte`: the border is twice as wide, not only another colour */
+.field input[aria-invalid='true'] {
+	border-color: var(--warning-text);
+	box-shadow: inset 0 0 0 1px var(--warning-text);
+}
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	height: 44px;
+	padding: 0 14px;
+	background: var(--card);
+	border: 1px solid var(--border-strong);
+	border-radius: 8px;
+	font: inherit;
+	font-weight: 600;
+	color: var(--text);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button:hover {
+	color: var(--text);
+	background: var(--canvas);
+}
+
+.button-off {
+	background: #f1f5f9;
+	border-color: var(--border);
+	color: var(--text-muted);
+	cursor: default;
+}
+
+.check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 36px;
+	font-size: 14px;
+}
+
+.check input {
+	width: 18px;
+	height: 18px;
+}
+
+.history-list {
+	flex: 1;
+	overflow-y: auto;
+}
+
+.year summary {
+	list-style: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px;
+	background: var(--canvas);
+	border-bottom: 1px solid var(--border);
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.year summary::-webkit-details-marker {
+	display: none;
+}
+
+.year-name {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* The chevron of a year points down when the year is open */
+.year[open] .year-name .icon {
+	transform: rotate(90deg);
+}
+
+.year-count {
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--text-muted);
+}
+
+.entry {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 10px 16px;
+	border-bottom: 1px solid #f1f5f9;
+	color: var(--text);
+	text-decoration: none;
+}
+
+.entry:hover {
+	background: var(--canvas);
+	color: var(--text);
+}
+
+.entry[aria-current='true'] {
+	background: var(--info-surface);
+	border-bottom-color: var(--info-border);
+}
+
+.entry-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.entry-time {
+	font-weight: 600;
+}
+
+.entry[aria-current='true'] .entry-time {
+	font-weight: 700;
+}
+
+.entry-note {
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.entry[aria-current='true'] .entry-note {
+	font-weight: 600;
+	color: var(--info-text);
+}
+
+.entry-change {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.entry[aria-current='true'] .entry-change {
+	color: var(--text-subtle);
+}
+
+.entry-change-removed,
+.entry[aria-current='true'] .entry-change-removed {
+	font-weight: 600;
+	color: var(--text);
+}
+
+.entry-change-redirected,
+.entry[aria-current='true'] .entry-change-redirected {
+	font-weight: 600;
+	color: var(--info-text);
+}
+
+.history-foot {
+	margin: 0;
+	padding: 10px 16px;
+	border-top: 1px solid var(--border);
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+/* The archived page */
+
+.shown {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 14px 20px;
+	background: var(--info-surface);
+	border-bottom: 1px solid var(--info-border);
+}
+
+/* The bar of a removal is grey */
+.shown-removed {
+	background: #f1f5f9;
+	border-bottom-color: var(--border-strong);
+}
+
+.shown-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.shown-text p {
+	margin: 0;
+	font-size: 14px;
+	color: var(--text-subtle);
+}
+
+.shown-buttons {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.button-older {
+	padding: 0 12px 0 8px;
+}
+
+.button-newer {
+	padding: 0 8px 0 12px;
+}
+
+/* A line that moves along the bottom of the heading while the next version is fetched */
+.shown[aria-busy='true']::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: -1px;
+	width: 30%;
+	height: 3px;
+	background: var(--link);
+	animation: fetching 1s linear infinite;
+}
+
+@keyframes fetching {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(334%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shown[aria-busy='true']::after {
+		width: 100%;
+		animation: none;
+	}
+}
+
+.frame {
+	flex: 1;
+	width: 100%;
+	border: 0;
+}
+
+.frame-fetching {
+	opacity: 0.45;
+}
+
+/* What is shown in the place of the archived page for a removal or a redirect */
+
+.not-on-site {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 40px;
+}
+
+.panel .not-on-site h2 {
+	font-size: 24px;
+	line-height: 32px;
+}
+
+.not-on-site h2 .mono {
+	font-size: 20px;
+	font-weight: 500;
+}
+
+.not-on-site p {
+	margin: 0;
+	max-width: 620px;
+	font-size: 17px;
+	line-height: 26px;
+	color: var(--text-subtle);
+}
+
+.not-on-site-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.two-line-link {
+	display: inline-flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 56px;
+	padding: 8px 16px;
+	background: var(--card);
+	border: 1px solid var(--border-strong);
+	border-radius: 8px;
+	color: var(--text);
+	text-decoration: none;
+}
+
+.two-line-link:hover {
+	background: var(--canvas);
+	color: var(--text);
+}
+
+.two-line-link span:first-child {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.two-line-link span:last-child {
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.dark-link {
+	display: inline-flex;
+	align-items: center;
+	height: 44px;
+	padding: 0 16px;
+	background: var(--text);
+	border-radius: 8px;
+	font-weight: 600;
+	color: var(--canvas);
+	text-decoration: none;
+}
+
+.dark-link:hover {
+	background: var(--text-subtle);
+	color: var(--canvas);
+}
+
+.notice {
+	margin: 24px;
+	padding: 16px 20px;
+	background: var(--warning-surface);
+	border: 1px solid var(--warning-border);
+	border-radius: 8px;
+}
+
+.notice h2,
+.notice h3 {
+	margin: 0 0 4px;
+	font-size: 17px;
+	line-height: 24px;
+	font-weight: 600;
+}
+
+.notice p {
+	margin: 0;
+}
+
+/* The side panel */
+
+.tabs {
+	display: flex;
+	gap: 4px;
+	padding: 0 12px;
+	border-bottom: 1px solid var(--border);
+}
+
+.tabs a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	padding: 0 8px;
+	border-bottom: 2px solid transparent;
+	font-weight: 600;
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.tabs a[aria-current='page'] {
+	border-bottom-color: var(--text);
+	color: var(--text);
+}
+
+.side-body {
+	flex: 1;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+}
+
+.facts {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: 0;
+}
+
+.facts div {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.facts dt {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.facts dd {
+	margin: 0;
+}
+
+.subtle {
+	color: var(--text-subtle);
+}
+
+.source-note {
+	margin: 0;
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.source-note-line {
+	padding-top: 12px;
+	border-top: 1px solid var(--border);
+}
+
+/* The Files tab and the Linked from tab: a line on top, and rows from edge to edge */
+
+.side-rows {
+	flex: 1;
+	overflow-y: auto;
+}
+
+.tab-intro {
+	margin: 0;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--border);
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.tab-rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.file-row {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px 16px;
+	border-bottom: 1px solid #f1f5f9;
+}
+
+.file-row .muted {
+	font-size: 14px;
+}
+
+.file-missing {
+	background: var(--canvas);
+}
+
+.file-missing .file-name {
+	color: var(--text-subtle);
+}
+
+.file-name {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+/* The sentence under the first line when the viewer has no store of the bytes */
+.tab-intro p {
+	margin: 0;
+}
+
+.tab-intro p + p {
+	margin-top: 4px;
+}
+
+/* The title of a stored file, which opens it, and Close at the right of it when it is opened */
+.file-title {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 12px;
+}
+
+.file-title .file-name[aria-current] {
+	color: var(--text);
+}
+
+/* The kind and the size, and Preview and Download at the right, as drawn */
+.file-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
+	font-size: 14px;
+}
+
+.file-links {
+	display: inline-flex;
+	gap: 16px;
+}
+
+.file-open {
+	background: var(--canvas);
+}
+
+.file-checksum {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 4px 0 0;
+}
+
+.file-checksum dt {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.file-checksum dd {
+	margin: 0;
+}
+
+.file-preview {
+	width: 100%;
+	height: 480px;
+	margin-top: 8px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: var(--card);
+}
+
+.linked-row {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px 16px;
+	border-bottom: 1px solid #f1f5f9;
+	color: var(--text);
+	text-decoration: none;
+}
+
+.linked-row:hover {
+	background: var(--canvas);
+	color: var(--text);
+}
+
+.linked-name {
+	font-weight: 600;
+	color: var(--link);
+}
+
+.tab-foot {
+	margin: 0;
+	padding: 12px 16px;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+/* The screen of an error */
+
+.start {
+	width: 100%;
+	max-width: 880px;
+	margin: 0 auto;
+	padding: 32px 24px 48px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.start h1 {
+	margin: 0;
+	font-size: 28px;
+	line-height: 36px;
+	font-weight: 650;
+}
+
+.start p {
+	margin: 0;
+	color: var(--text-muted);
+}
+
+/* Screens 1 and 3: the start page, and the answer of "Open a historical page" */
+
+.find {
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	padding: 72px 24px;
+}
+
+.find-answer {
+	padding: 32px 24px 48px;
+}
+
+.find-answer .card {
+	gap: 14px;
+}
+
+.find-column {
+	width: 100%;
+	max-width: 760px;
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+}
+
+.find-intro {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.overline {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+.find-intro h1 {
+	margin: 0;
+	font-size: 40px;
+	line-height: 46px;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+.cards {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 24px;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	box-shadow: 0 1px 2px 0 rgb(15 23 42 / 5%);
+}
+
+.hint {
+	margin: 0;
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.hint strong {
+	font-weight: 600;
+	color: var(--text);
+}
+
+.coverage {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.coverage p {
+	margin: 0;
+}
+
+/* The search form of screens 1 and 2 */
+
+.search-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.search-label {
+	font-size: 17px;
+	font-weight: 600;
+}
+
+.search-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.search-frame {
+	flex: 1 1 280px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 48px;
+	padding: 0 14px;
+	background: var(--card);
+	border: 1px solid var(--border-input);
+	border-radius: 8px;
+	color: var(--text-muted);
+}
+
+.search-frame input {
+	height: 44px;
+	font-size: 17px;
+}
+
+.dark-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 48px;
+	padding: 0 24px;
+	background: var(--text);
+	border: 0;
+	border-radius: 8px;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--canvas);
+	cursor: pointer;
+}
+
+.dark-button:hover {
+	background: var(--text-subtle);
+}
+
+.light-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 48px;
+	padding: 0 24px;
+	background: var(--card);
+	border: 1px solid var(--border-strong);
+	border-radius: 8px;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--text);
+	cursor: pointer;
+}
+
+.light-button:hover {
+	background: var(--canvas);
+}
+
+/* The form "Open a historical page" */
+
+.open-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.open-heading {
+	margin: 0;
+	font-size: 17px;
+	line-height: 1.5;
+	font-weight: 600;
+}
+
+h1.open-heading {
+	font-size: 22px;
+	line-height: 30px;
+}
+
+.open-fields {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.open-url {
+	flex: 3 1 280px;
+	min-width: 0;
+}
+
+/* The field of the URL is in a column, where the `flex: 1` of a field would take its height */
+.open-url input {
+	flex: none;
+}
+
+.open-date {
+	flex: 1 1 150px;
+	min-width: 0;
+}
+
+.open-fields .field {
+	gap: 6px;
+}
+
+.open-fields .field label {
+	font-size: 14px;
+}
+
+.open-fields .field input {
+	height: 48px;
+	padding: 0 12px;
+	font-size: 16px;
+}
+
+/* The answer under the form of screen 3: grey, and blue when the page had the URL at another time */
+
+.answer {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	background: #f1f5f9;
+	border: 1px solid var(--border-strong);
+	border-radius: 8px;
+}
+
+.answer-info {
+	background: var(--info-surface);
+	border-color: var(--info-border);
+}
+
+.answer h2 {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.5;
+	font-weight: 600;
+}
+
+.answer p {
+	margin: 0;
+	color: var(--text-subtle);
+}
+
+.answer-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* A link with a long label, such as "Open the page as it was on 27 November 2026", can wrap */
+.answer-actions .dark-link {
+	height: auto;
+	min-height: 44px;
+	padding: 8px 16px;
+}
+
+.answer-actions .button {
+	padding: 0 16px;
+}
+
+/* Screen 2: the hits of a search */
+
+.results-screen {
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	padding: 32px 24px 48px;
+}
+
+.results-column {
+	width: 100%;
+	max-width: 1200px;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.results-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 24px;
+}
+
+.results-head h1 {
+	margin: 0;
+	font-size: 22px;
+	line-height: 30px;
+	font-weight: 600;
+}
+
+.results-heading p {
+	margin: 4px 0 0;
+	color: var(--text-subtle);
+}
+
+.sort {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.sort label {
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.sort select {
+	height: 44px;
+	padding: 0 12px;
+	background: var(--card);
+	border: 1px solid var(--border-input);
+	border-radius: 8px;
+	font: inherit;
+	color: var(--text);
+}
+
+.results-body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 24px;
+}
+
+.filters {
+	flex: 1 1 250px;
+	max-width: 320px;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 20px;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+}
+
+.filter {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.filter-period,
+.filter-url {
+	gap: 8px;
+}
+
+.filter h2,
+.filter-url > label {
+	margin: 0 0 4px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--border);
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 600;
+}
+
+.filter-period h2,
+.filter-url > label {
+	margin: 0;
+}
+
+.period-fields {
+	display: flex;
+	gap: 8px;
+}
+
+.period-fields .field {
+	flex: 1;
+	min-width: 0;
+}
+
+.period-fields .field label {
+	font-weight: 400;
+	color: var(--text-muted);
+}
+
+.filter-check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+}
+
+.filter-check input {
+	width: 18px;
+	height: 18px;
+}
+
+.filter-more summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	font-size: 14px;
+	color: var(--link);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.filter-url input {
+	width: 100%;
+	height: 44px;
+	padding: 0 10px;
+	background: var(--card);
+	border: 1px solid var(--border-input);
+	border-radius: 8px;
+	font-family: var(--mono);
+	font-size: 13px;
+	color: var(--text);
+}
+
+.results {
+	flex: 999 1 560px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.hits {
+	display: flex;
+	flex-direction: column;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+/* The hits are dimmed while another search is fetched, as the frame of a version is */
+.hits-fetching {
+	opacity: 0.45;
+}
+
+.hit {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 18px 20px;
+	border-bottom: 1px solid var(--border);
+}
+
+.hit:last-child {
+	border-bottom: 0;
+}
+
+.hit-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+}
+
+.hit h2 {
+	margin: 0;
+	font-size: 19px;
+	line-height: 26px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.hit-line {
+	margin: 0;
+	font-size: 13px;
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}
+
+.hit-excerpt {
+	margin: 4px 0 0;
+	font-size: 16px;
+	line-height: 24px;
+}
+
+.hit-excerpt mark {
+	padding: 0 2px;
+	background: #fde68a;
+	border-radius: 3px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.hit-source {
+	margin: 0;
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.paging {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.paging-range,
+.paging-note {
+	font-size: 14px;
+	color: var(--text-muted);
+}
+
+.paging-note {
+	margin: 0;
+}
+
+.paging-links {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.paging-links .button {
+	padding: 0 16px;
+}
+
+/* When the filters are above the hits, they are as wide as the hits */
+@media (max-width: 900px) {
+	.filters {
+		max-width: none;
+	}
+}

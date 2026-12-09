@@ -1,0 +1,53 @@
+{
+	"name": "navno-cms-archive-viewer",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Shows the pages in the CMS archive of nav.no as they were, with the history of each page",
+	"license": "MIT",
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"build": "vite build",
+		"dev": "vite dev",
+		"fake:pdf": "node scripts/fakePdfApp.ts",
+		"format": "oxfmt",
+		"lint": "oxfmt --check && oxlint && svelte-kit sync && svelte-check",
+		"lint:scripts": "tsc --noEmit -p tsconfig.scripts.json",
+		"measure": "node --env-file=.env.development scripts/measure.ts",
+		"seed": "node --env-file=.env.development scripts/seed.ts",
+		"start": "node --env-file=.env.development build",
+		"test": "node --conditions=development --test \"test/*.test.ts\"",
+		"test:app": "vite build && node --test \"test/app/*.test.ts\"",
+		"test:app:opensearch": "vite build && node --env-file=.env.development --test \"test/app/opensearch/*.test.ts\""
+	},
+	"devDependencies": {
+		"@itsy/html": "1.2.0",
+		"@itsy/speck": "1.0.0",
+		"@navikt/navno-archive-client": "0.1.0",
+		"@sveltejs/adapter-node": "6.0.6",
+		"@sveltejs/kit": "3.5.0",
+		"@sveltejs/vite-plugin-svelte": "7.3.3",
+		"@types/node": "26.6.11",
+		"lefthook": "2.3.1",
+		"oxfmt": "0.81.0",
+		"oxlint": "1.96.0",
+		"oxlint-tsgolint": "7.0.2009",
+		"svelte": "5.60.2",
+		"svelte-check": "4.7.9",
+		"typescript": "6.0.3",
+		"vite": "8.4.1"
+	},
+	"devEngines": {
+		"runtime": {
+			"name": "node",
+			"version": "26.15.0",
+			"onFail": "download"
+		}
+	},
+	"engines": {
+		"node": "26"
+	},
+	"packageManager": "pnpm@12.27.0"
+}
