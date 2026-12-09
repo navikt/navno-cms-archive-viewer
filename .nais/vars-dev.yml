@@ -1,6 +1,9 @@
 appOrigin: https://navno-archive-viewer.ansatt.dev.nav.no
 # The test archive of the replay job (REPLAY_INDEX_PREFIX in the ingester's .nais/replay.yml)
 archiveIndexPrefix: replay-test-
+# The origin of the URLs in the same test archive: the replay made them from publicOrigin in the ingester's
+# .nais/vars-dev.yml
+archiveSiteOrigin: https://www.ekstern.dev.nav.no
 # The bucket of the same test archive (replayBucketName in the ingester's .nais/vars-dev.yml). The replay-test-
 # indices list files whose bytes are only in it, and not in navno-cms-archive-ingestion-dev
 archiveBucket: navno-cms-archive-replay-test-dev

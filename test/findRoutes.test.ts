@@ -24,13 +24,16 @@ const resultOf = (page: number, lastPage: number): SearchResult => ({ matchingPa
 const EMPTY = { text: '', sort: 'best', page: 1, statuses: [], types: [], languages: [] };
 
 // Makes a reader that records each call of the four functions that screens 1 to 3 read, and answers each with what
-// the test gives it. Any other function of the reader is not there, and a call of it throws.
+// the test gives it. It has the origin of the URLs in the archive that the test gives it, or that of nav.no. Any other
+// function of the reader is not there, and a call of it throws.
 const recordingReader = ({
 	result = resultOf(1, 3),
 	answer = { answer: 'never' },
-}: { result?: SearchResult; answer?: UrlAnswer } = {}) => {
+	siteOrigin = 'https://www.nav.no',
+}: { result?: SearchResult; answer?: UrlAnswer; siteOrigin?: string } = {}) => {
 	const calls: [string, ...unknown[]][] = [];
-	const reader: Pick<Archive, 'search' | 'filterValues' | 'openByUrl' | 'coverage'> = {
+	const reader: Pick<Archive, 'search' | 'filterValues' | 'openByUrl' | 'coverage' | 'siteOrigin'> = {
+		siteOrigin,
 		search: async (query) => {
 			calls.push(['search', query]);
 			return result;
@@ -207,6 +210,43 @@ describe('the load function of /search', () => {
 			location: '/open?url=%2Faap',
 			calls: [],
 		});
+	});
+
+	// Found in the viewer in dev on 2026-12-09: every URL in the archive there starts with https://www.ekstern.dev.nav.no
+	test('answers a search text that is a URL on the origin of the archive with 307 to /open, without a call', async () => {
+		const dev = { siteOrigin: 'https://www.ekstern.dev.nav.no' };
+
+		assert.deepEqual(await redirectOf(loadSearch, '/search?q=https%3A%2F%2Fwww.ekstern.dev.nav.no%2Faap', dev), {
+			location: '/open?url=https%3A%2F%2Fwww.ekstern.dev.nav.no%2Faap',
+			calls: [],
+		});
+		assert.deepEqual(await redirectOf(loadSearch, '/search?q=www.nav.no%2Faap', dev), {
+			location: '/open?url=www.nav.no%2Faap',
+			calls: [],
+		});
+		// The archive in prod has no page on that origin, so the text is searched for as words
+		const { calls } = await search('/search?q=https%3A%2F%2Fwww.ekstern.dev.nav.no%2Faap');
+		assert.deepEqual(calls[1], ['search', { ...EMPTY, text: 'https://www.ekstern.dev.nav.no/aap' }]);
+	});
+
+	test('leaves the whole site on the origin of the archive out of the URL of a search, as no filter', async () => {
+		const dev = { siteOrigin: 'https://www.ekstern.dev.nav.no' };
+
+		assert.deepEqual(await redirectOf(loadSearch, '/search?q=aap&prefix=www.ekstern.dev.nav.no', dev), {
+			location: '/search?q=aap',
+			calls: [],
+		});
+		assert.deepEqual(
+			await redirectOf(loadSearch, '/search?q=aap&prefix=https%3A%2F%2Fwww.ekstern.dev.nav.no%2F', dev),
+			{
+				location: '/search?q=aap',
+				calls: [],
+			}
+		);
+		// A start of the URL on nav.no, or on the origin, is a filter, and stays in the URL
+		const { reader, calls } = recordingReader(dev);
+		await loadSearch(event('/search?q=aap&prefix=www.ekstern.dev.nav.no%2Fno%2F', reader));
+		assert.deepEqual(calls[1], ['search', { ...EMPTY, text: 'aap', urlPrefix: 'www.ekstern.dev.nav.no/no/' }]);
 	});
 
 	test('runs no search with a date that is not a date, and returns what was typed, without a redirect', async () => {

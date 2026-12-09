@@ -7,10 +7,13 @@ import type { PageServerLoad } from './$types';
 // filters. A search has one URL: any other URL that means the same search is answered with 307 to it. A form sends
 // every field it has, also the empty ones, so a search that a form sends is shortened once.
 export const load: PageServerLoad = async ({ url, locals }) => {
-	const { query, notDates } = searchOf(url.searchParams);
+	// The origin of the URLs in the archive decides which URLs are on the site: the whole site is no filter, and a URL
+	// on it in the search field opens the page
+	const { siteOrigin } = locals.archive;
+	const { query, notDates } = searchOf(url.searchParams, siteOrigin);
 
 	// A URL on nav.no in the search field opens the page: as words, a URL finds nothing
-	const pasted = pastedUrlOf(query.text);
+	const pasted = pastedUrlOf(query.text, siteOrigin);
 	if (pasted !== undefined) redirect(307, openHref({ url: pasted }));
 
 	// With what is not a date, the URL is kept as it is, so that the field shows what was typed, and no search is run:

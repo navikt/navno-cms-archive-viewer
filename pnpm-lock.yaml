@@ -192,8 +192,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       '@navikt/navno-archive-client':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.2.0
+        version: 0.2.0
       '@sveltejs/adapter-node':
         specifier: 6.0.6
         version: 6.0.6(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.1(@types/node@26.6.11)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)))(vite@8.4.1(@types/node@26.6.11))
@@ -264,8 +264,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@navikt/navno-archive-client@0.1.0':
-    resolution: {integrity: sha512-PFAMXUcV8j9OYV9BTKKHQm1I7uM2LYufu/ZQkQlblRNSxwiCeJR+WpHl9jClXRe2f8vn60TJNQGQURSidCJYcg==, tarball: https://npm.pkg.github.com/download/@navikt/navno-archive-client/0.1.0/d6f9b5bb7ffd5580ed0d199abcb21f369c8458b9}
+  '@navikt/navno-archive-client@0.2.0':
+    resolution: {integrity: sha512-xq+mRunmqqpcj3Q860vV4KYa51oA7fvYWLo8FMXjLWyzpCMa2PXaD2i9nmFK0PR1Z/3ChnOHCg/fvwEVobKnBg==, tarball: https://npm.pkg.github.com/download/@navikt/navno-archive-client/0.2.0/f02a2cc2419312e2100763571a5c2b7618534c43}
     engines: {node: '>=24'}
 
   '@oxc-project/types@0.160.0':
@@ -1217,7 +1217,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@navikt/navno-archive-client@0.1.0':
+  '@navikt/navno-archive-client@0.2.0':
     dependencies:
       '@itsy/corgi': 1.5.0
       '@itsy/speck': 1.0.0

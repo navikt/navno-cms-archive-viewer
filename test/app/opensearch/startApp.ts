@@ -20,7 +20,8 @@ const listen = (server: Server) =>
 /**
  * Starts the built app on a port of its own, reading the indices with a prefix, and returns a function that asks it
  * for a path without following a redirect, a reader of the same indices, which gives a test what a screen has to show,
- * and a function that stops the server.
+ * and a function that stops the server. With `siteOrigin`, the app and the reader read the URLs of the archive as URLs
+ * on that origin: the app gets it as `ARCHIVE_SITE_ORIGIN`.
  *
  * @example
  * ```ts
@@ -30,7 +31,7 @@ const listen = (server: Server) =>
  * app.close();
  * ```
  */
-export const startApp = async (prefix: string) => {
+export const startApp = async (prefix: string, { siteOrigin }: { siteOrigin?: string } = {}) => {
 	let handler: Handler | undefined;
 	const server = createServer((request, response) => {
 		handler?.(request, response, () => {
@@ -42,12 +43,18 @@ export const startApp = async (prefix: string) => {
 	// The built app reads ORIGIN and the variables of `src/env.ts` when it is imported
 	process.env.ORIGIN = origin;
 	process.env.ARCHIVE_INDEX_PREFIX = prefix;
+	if (siteOrigin !== undefined) process.env.ARCHIVE_SITE_ORIGIN = siteOrigin;
 	// The path is put together here, so that TypeScript doesn't look for the types of a file that `pnpm build` makes
 	({ handler } = (await import(new URL('../../../build/handler.js', import.meta.url).href)) as { handler: Handler });
 
 	return {
 		get: (path: string) => fetch(`${origin}${path}`, { redirect: 'manual' }),
-		archive: createArchive({ ...openSearchOptions, indexPrefix: prefix, periodFilter: PERIOD_FILTER }),
+		archive: createArchive({
+			...openSearchOptions,
+			indexPrefix: prefix,
+			periodFilter: PERIOD_FILTER,
+			...(siteOrigin === undefined ? {} : { siteOrigin }),
+		}),
 		close: () => server.close(),
 	};
 };

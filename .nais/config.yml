@@ -34,6 +34,11 @@ spec:
     # Which archive the viewer reads: replay-test- in dev is the test archive of the replay job
     - name: ARCHIVE_INDEX_PREFIX
       value: {{archiveIndexPrefix}}
+  {{#if archiveSiteOrigin}}
+    # The origin of the URLs in that archive. Without it, the viewer reads them as URLs on https://www.nav.no
+    - name: ARCHIVE_SITE_ORIGIN
+      value: {{archiveSiteOrigin}}
+  {{/if}}
     - name: PDF_GENERATOR_URL
       value: http://navno-cms-archive-pdf-generator
     # The bucket with the bytes of the files that the indices above list. The viewer reads it with a token from the

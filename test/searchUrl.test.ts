@@ -8,6 +8,12 @@ const read = (queryString: string) => searchOf(new URLSearchParams(queryString))
 
 const EMPTY = { text: '', sort: 'best', page: 1, statuses: [], types: [], languages: [] };
 
+// The origin of the URLs in the test archive in dev
+const DEV = 'https://www.ekstern.dev.nav.no';
+
+// The start of the URL that `searchOf()` reads from a query string with that origin
+const devPrefixOf = (queryString: string) => searchOf(new URLSearchParams(queryString), DEV).query.urlPrefix;
+
 describe('searchOf', () => {
 	test('reads every parameter of a search', () => {
 		assert.deepEqual(
@@ -81,6 +87,17 @@ describe('searchOf', () => {
 		assert.equal(read('prefix=www.nav.no%2F').query.urlPrefix, undefined);
 		assert.equal(read('prefix=').query.urlPrefix, undefined);
 		assert.equal(read('prefix=example.com').query.urlPrefix, 'example.com');
+	});
+
+	// Found in the viewer in dev on 2026-12-09: every URL in the archive there starts with https://www.ekstern.dev.nav.no
+	test('reads the start of the URL as a filter by the origin of the archive that it is given', () => {
+		assert.equal(devPrefixOf('prefix=www.ekstern.dev.nav.no'), undefined);
+		assert.equal(devPrefixOf('prefix=https%3A%2F%2Fwww.ekstern.dev.nav.no%2F'), undefined);
+		assert.equal(devPrefixOf('prefix=www.nav.no%2F'), undefined);
+		assert.equal(devPrefixOf('prefix=www.ekstern.dev.nav.no%2Fno%2F'), 'www.ekstern.dev.nav.no/no/');
+		assert.equal(devPrefixOf('prefix=www.nav.no%2Fno%2F'), 'www.nav.no/no/');
+		// Without the origin, the host of the archive in dev is another host, and a filter that finds nothing
+		assert.equal(read('prefix=www.ekstern.dev.nav.no').query.urlPrefix, 'www.ekstern.dev.nav.no');
 	});
 
 	test('reads the page of hits as a whole number from 1, and anything else as 1', () => {
@@ -213,6 +230,16 @@ describe('pastedUrlOf', () => {
 		assert.equal(pastedUrlOf(' nav.no/aap#hvem '), 'nav.no/aap#hvem');
 		assert.equal(pastedUrlOf('/aap'), '/aap');
 		assert.equal(pastedUrlOf('https://www.nav.no/aap'), 'https://www.nav.no/aap');
+	});
+
+	test('returns a text that is a URL on the origin of the archive that it is given', () => {
+		assert.equal(pastedUrlOf(' https://www.ekstern.dev.nav.no/aap ', DEV), 'https://www.ekstern.dev.nav.no/aap');
+		assert.equal(pastedUrlOf('www.ekstern.dev.nav.no/aap', DEV), 'www.ekstern.dev.nav.no/aap');
+		assert.equal(pastedUrlOf('www.nav.no/aap', DEV), 'www.nav.no/aap');
+		assert.equal(pastedUrlOf('/aap', DEV), '/aap');
+		assert.equal(pastedUrlOf('https://www.ansatt.dev.nav.no/aap', DEV), undefined);
+		// Without the origin, it is a URL on another host
+		assert.equal(pastedUrlOf('https://www.ekstern.dev.nav.no/aap'), undefined);
 	});
 
 	test('returns nothing for a text that is searched for as words', () => {

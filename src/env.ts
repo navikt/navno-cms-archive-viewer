@@ -39,6 +39,14 @@ export const variables = defineEnvVars({
 		description:
 			'The URL of the PDF app, navno-cms-archive-pdf-generator. Without it, the viewer exports nothing. On Nais it is http://navno-cms-archive-pdf-generator.',
 	},
+	ARCHIVE_SITE_ORIGIN: {
+		// Not required: without it, the reader reads the URLs of the archive as URLs on https://www.nav.no.
+		// `createArchive()` in `hooks.server.ts` checks the value when the app starts, and throws for a value that is not
+		// an origin, with the value in the message.
+		schema: (value: string | undefined) => value ?? '',
+		description:
+			'The origin that the URLs in the archive have, as the `PUBLIC_ORIGIN` of the replay in the ingester: https://www.ekstern.dev.nav.no for the test archive in dev. Without it, https://www.nav.no.',
+	},
 	ARCHIVE_BUCKET: {
 		// Not required: without it, the viewer opens no file, and the Files tab says why. `fileStoreFor()` reads the value
 		// when the app starts, and throws for `gs://` with something that is not the name of a bucket.

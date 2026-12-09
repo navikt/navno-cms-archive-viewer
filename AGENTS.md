@@ -125,7 +125,8 @@ The shared functions are in `src/lib/`:
 - `files.ts`: `canPreview()`, `MAX_PREVIEW_BYTES` and `FILE_TEXT`, the sentences of `/file/` when it has no bytes.
 - `searchUrl.ts`: `searchOf()` reads a search from the query string of `/search`, `queryStringOf()` and `searchHref()`
   write it back, and `endsBeforeStart()` tells a period that ends before it starts. `pastedUrlOf()` tells a search
-  text that is a URL on nav.no, and `openHref()` writes the URL of `/open`. The types `FullQuery` and `NotDates`.
+  text that is a URL on nav.no or on the origin of the archive, and `openHref()` writes the URL of `/open`. The types
+  `FullQuery` and `NotDates`.
 - `findWording.ts`: a function for each sentence of screens 1, 2 and 3 that is put together from what the archive has,
   such as `resultsHeading()`, `hitSource()`, `matchCount()`, `periodMessage()` and `answerText()`, and `searchLabel()`,
   the name of a search in the breadcrumb and the browser tab. `hitHref()` writes the link of a hit.
@@ -203,10 +204,14 @@ Next to the routes:
 - `src/hooks.server.ts`: makes the reader of the archive from the environment and `PERIOD_FILTER`, the client of the
   PDF app when `PDF_GENERATOR_URL` is set, and the store of the bytes of files when `ARCHIVE_BUCKET` is set, and gives
   them to every request as `locals.archive`, `locals.pdf` and `locals.files`.
-- `src/env.ts`: the environment variables, which SvelteKit checks when the app starts. Three are not required.
+- `src/env.ts`: the environment variables, which SvelteKit checks when the app starts. Four are not required.
   `ARCHIVE_INDEX_PREFIX` is written before the name of each index, as the `indexPrefix` of the sink in the ingester,
   and is empty when it is not set: the tests of screens 1 to 3 set it, to read an archive of their own, and on Nais in
-  dev it is `replay-test-`. `PDF_GENERATOR_URL` is the URL of the PDF app: without it the viewer exports nothing, and
+  dev it is `replay-test-`. `ARCHIVE_SITE_ORIGIN` is the origin of the URLs in the archive, the `siteOrigin` of
+  `createArchive()`: without it, or empty, the package's default, `https://www.nav.no`, and on Nais in dev
+  `https://www.ekstern.dev.nav.no`. `createArchive()` throws a `RangeError` with the value for a value that is not an
+  origin, so the app stops when it starts: the built app threw `Not an origin, such as https://www.nav.no:
+  "www.ekstern.dev.nav.no"` when `build/handler.js` was imported, on 2026-12-09. `PDF_GENERATOR_URL` is the URL of the PDF app: without it the viewer exports nothing, and
   a value that is not a URL stops the app. `ARCHIVE_BUCKET` is where the bytes of files are: `gs://<bucket>` is a
   bucket, any other value is a directory, and without it the viewer opens no file. `fileStoreFor()` throws for `gs://`
   with something that is not the name of a bucket.
@@ -510,6 +515,22 @@ of the plans has each text, and section 12 of it has where the step chose betwee
   2). `/search` answers such a text with 307 to `/open`. `pastedUrlOf()` has the rule: a text without white space, with
   a `/` in it, that `navUrlsOf()` reads. `www.nav.no/aap` and `/aap` are URLs. `nav.no`, `aap` and `ja/nei` are
   searched for as words.
+- **The origin of the URLs in the archive is read from `locals.archive.siteOrigin`, by the load function of `/search`
+  only.** It passes it to `searchOf()` and `pastedUrlOf()`. In dev, where the URLs start with
+  `https://www.ekstern.dev.nav.no`, a pasted `https://www.ekstern.dev.nav.no/aap` then opens the page, and
+  `prefix=www.ekstern.dev.nav.no`, the whole site, is no filter and is left out of the URL of the search. The package
+  reads `www.nav.no/no/` as `https://www.ekstern.dev.nav.no/no/` there ("Opening a page by its URL" in its
+  `AGENTS.md`), so the texts of the screens, "The URL of the page on nav.no" and `www.nav.no/` in the filter, are right
+  for that archive too.
+- **The functions that also run in the browser take no origin.** That is `filtersVersions()` in `findWording.ts`, which
+  `resultsHeading()` and `matchCount()` call, `queryStringOf()` and `searchHref()`, and `searchOf()` where
+  `page/[key]/+layout.svelte` reads the search of the breadcrumb. Each search that they get was read by the load
+  function of `/search` with the origin, which left out a start of the URL that is no filter on it: the screen gets
+  `data.query` from that load function, and the `search` of a page is `queryStringOf()` of it. A start of the URL that
+  is a filter on the origin in dev is a filter on nav.no too: it is not empty and not the whole of nav.no. The whole
+  site on the origin in dev, such as `www.ekstern.dev.nav.no`, is the only text that they read otherwise, as a filter.
+  It reaches them only from a URL that someone wrote by hand: a page with `search=prefix%3Dwww.ekstern.dev.nav.no` gets
+  a breadcrumb with that prefix, and `/search` answers it with 307 to the URL without it.
 - **No search is run for a date that is not a date, or for a period that ends before it starts.** A count for the
   search without that date would not be the count of the search in the form. The URL is then kept as it was asked, so
   that the field shows what was typed, with `aria-invalid`. `periodMessage()` writes the message: "“31.02.2026” is not a
@@ -696,7 +717,9 @@ the viewer in `callers` of the PDF app, and the deploy.
   checked.
 - **In dev the viewer reads the test archive of the replay.** `ARCHIVE_INDEX_PREFIX` is `replay-test-` and
   `ARCHIVE_BUCKET` is `gs://navno-cms-archive-replay-test-dev`, the bucket of the same test archive: its indices list
-  files whose bytes are only in that bucket. OpenSearch is `cms-archive-prototype` with `access: read`. Nothing in the
+  files whose bytes are only in that bucket. `ARCHIVE_SITE_ORIGIN` is `https://www.ekstern.dev.nav.no`, the origin of
+  the URLs in that archive: the replay made them from `publicOrigin` in the ingester's `.nais/vars-dev.yml`.
+  `.nais/config.yml` sets the variable only when the vars file has `archiveSiteOrigin`, and prod needs none. OpenSearch is `cms-archive-prototype` with `access: read`. Nothing in the
   files gives the app access to the bucket: that is the grant or the public bucket of D7.
 - **`PDF_GENERATOR_URL` is `http://navno-cms-archive-pdf-generator`,** with the PDF app in `accessPolicy.outbound`.
   The other half, the viewer in `callers` of the PDF app, is in the repository of the PDF app.
@@ -1182,6 +1205,9 @@ The seven steps of the first version are built. Each of these is left out of the
   has to have run first. The answers `other-url` are tested only there: the local archive has no page that has moved.
   `test/app/opensearch/filters.test.ts` stores an archive of its own (`viewer-test-app-filters-`): pages with only other
   types than the four that the mockup draws, and more pages than the pages of hits can show.
+  `test/app/opensearch/siteOrigin.test.ts` stores two pages with URLs on `https://www.ekstern.dev.nav.no`
+  (`viewer-test-app-origin-`), and starts the app with that origin as `ARCHIVE_SITE_ORIGIN`: `startApp()` takes it as
+  `siteOrigin`.
 - **The export and the files are tested with fakes, without a request.** `test/fakePdfApp.ts` answers as the README of
   the PDF app says the PDF app does, and records what it was sent: a PDF, a status with a text, no answer until the
   request is aborted, or a rejection as when nothing listens. No real answer of the PDF app has been seen.
@@ -1297,6 +1323,16 @@ The seven steps of the first version are built. Each of these is left out of the
 - On 2026-12-08, after step 7, `pnpm test` ran 638 tests, `pnpm test:opensearch` 179, `pnpm test:app` 85 and
   `pnpm test:app:opensearch` 37. All 939 passed, `pnpm lint` reported no error in 538 files, and `pnpm build` built the
   app.
+- **On 2026-12-09 the viewer in dev answered `never` for every URL.** "Open a historical page" said "The archive has no
+  page that has had this URL" for every URL, and the filter "URL starts with" found no page. Every URL in the test
+  archive in dev starts with `https://www.ekstern.dev.nav.no`, which the replay was given as `PUBLIC_ORIGIN`, and the
+  package read what a user typed as a URL on `https://www.nav.no` only. Every archive in the tests, and the local
+  archive, had URLs on `https://www.nav.no`, so no test found it. The package has the option `siteOrigin` since then,
+  and the viewer `ARCHIVE_SITE_ORIGIN`. The tests follow the comment `Found in the viewer in dev on 2026-12-09`.
+  8 behaviours of the change in the viewer were removed one at a time, and a test failed for each: the origin in
+  `searchOf()`, `prefixOf()` and `pastedUrlOf()`, the two calls of the load function of `/search`, the origin in
+  `hooks.server.ts` and an empty variable read as none, and the empty default in `env.ts`. After the change,
+  `pnpm test` ran 386 tests, `pnpm test:app` 85 and `pnpm test:app:opensearch` 41.
 - On 2026-12-08, after the switch to the package `@navikt/navno-archive-client`, `pnpm test` ran 381 tests,
   `pnpm test:app` 85 and `pnpm test:app:opensearch` 37, and `pnpm lint` checked 527 files. The 257 tests of the code
   that moved, and the 179 of `pnpm test:opensearch`, are in the package, and the script `test:opensearch` is removed

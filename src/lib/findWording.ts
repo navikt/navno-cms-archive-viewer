@@ -63,6 +63,10 @@ const subjectOf = (text: string): string | undefined => {
 // `filtersVersions({ text: '', from: '2026-11-10' })` → `true`
 //
 // `filtersVersions({ text: '', urlPrefix: 'www.nav.no/', statuses: ['gone'] })` → `false`
+//
+// It has no origin of the archive, because it also runs in the browser, and needs none: every search that reaches it
+// was read by the load function of `/search` with `searchOf()` and the origin, which left out a start of the URL that
+// is the whole site on that origin. A start of the URL that is a filter on that origin is a filter on nav.no too.
 const filtersVersions = (query: SearchQuery): boolean =>
 	query.from !== undefined ||
 	query.to !== undefined ||

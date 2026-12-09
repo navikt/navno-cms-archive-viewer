@@ -27,6 +27,14 @@ test('reads ARCHIVE_INDEX_PREFIX as an empty prefix when it is not set, and as i
 	assert.equal(await checked('ARCHIVE_INDEX_PREFIX', 'viewer-test-'), 'viewer-test-');
 });
 
+test('reads ARCHIVE_SITE_ORIGIN as empty when it is not set, and as it is when it is', async () => {
+	assert.equal(await checked('ARCHIVE_SITE_ORIGIN', undefined), '');
+	assert.equal(
+		await checked('ARCHIVE_SITE_ORIGIN', 'https://www.ekstern.dev.nav.no'),
+		'https://www.ekstern.dev.nav.no'
+	);
+});
+
 test('reads ARCHIVE_BUCKET as no store when it is not set, and as it is when it is', async () => {
 	assert.equal(await checked('ARCHIVE_BUCKET', undefined), '');
 	assert.equal(

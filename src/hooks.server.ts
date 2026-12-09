@@ -4,6 +4,7 @@
 import {
 	ARCHIVE_BUCKET,
 	ARCHIVE_INDEX_PREFIX,
+	ARCHIVE_SITE_ORIGIN,
 	OPEN_SEARCH_PASSWORD,
 	OPEN_SEARCH_URI,
 	OPEN_SEARCH_USERNAME,
@@ -22,6 +23,8 @@ const archive = createArchive({
 	indexPrefix: ARCHIVE_INDEX_PREFIX,
 	// The heading of the filter on screen 2 is written from the same constant, so the screen says what the search does
 	periodFilter: PERIOD_FILTER,
+	// Without the variable, the origin of nav.no, which is the default of the reader. An empty string is not an origin.
+	...(ARCHIVE_SITE_ORIGIN === '' ? {} : { siteOrigin: ARCHIVE_SITE_ORIGIN }),
 });
 
 // Without the URL of the PDF app, the viewer exports nothing: the route of the export answers 503

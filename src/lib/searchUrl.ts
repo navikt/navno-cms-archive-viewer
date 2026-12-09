@@ -68,19 +68,22 @@ const pageNumberOf = (value: string | null): number => {
 };
 
 // Returns the start of the URL of a search, without the spaces around it, or undefined when `urlPrefixOf()` has no
-// filter for it.
+// filter for it on the origin of the archive.
 //
 // `prefixOf(' www.nav.no/no/ ')` → `'www.nav.no/no/'`
 //
 // `prefixOf('www.nav.no/')` → `undefined`
-const prefixOf = (typed: string | undefined): string | undefined => {
+//
+// `prefixOf('www.ekstern.dev.nav.no', 'https://www.ekstern.dev.nav.no')` → `undefined`
+const prefixOf = (typed: string | undefined, siteOrigin?: string): string | undefined => {
 	const text = typed?.trim() ?? '';
-	return urlPrefixOf(text) === undefined ? undefined : text;
+	return urlPrefixOf(text, siteOrigin) === undefined ? undefined : text;
 };
 
 /**
  * Reads a search from the query string of `/search`. What is typed for a date and is not a date is returned in
- * `notDates`, and is not in the search.
+ * `notDates`, and is not in the search. A start of the URL that is the whole site on `siteOrigin`, the origin of the
+ * URLs in the archive, is no filter, and is left out.
  *
  * @example
  * ```ts
@@ -91,9 +94,15 @@ const prefixOf = (typed: string | undefined): string | undefined => {
  * searchOf(new URLSearchParams('q=aap&from=31.02.2025&to=i+dag&sort=eldst&page=0&status=borte'))
  * // { query: { text: 'aap', sort: 'best', page: 1, statuses: [], types: [], languages: [] },
  * //   notDates: { from: '31.02.2025', to: 'i dag' } }
+ *
+ * searchOf(new URLSearchParams('prefix=www.ekstern.dev.nav.no'), 'https://www.ekstern.dev.nav.no').query.urlPrefix
+ * // undefined
  * ```
+ *
+ * @param siteOrigin The origin of the URLs in the archive, `archive.siteOrigin`. `https://www.nav.no` when it is not
+ * given.
  */
-export const searchOf = (params: URLSearchParams): { query: FullQuery; notDates: NotDates } => {
+export const searchOf = (params: URLSearchParams, siteOrigin?: string): { query: FullQuery; notDates: NotDates } => {
 	const sort = params.get('sort');
 	const query: FullQuery = {
 		text: (params.get('q') ?? '').trim(),
@@ -111,7 +120,7 @@ export const searchOf = (params: URLSearchParams): { query: FullQuery; notDates:
 		if (date === undefined) notDates[name] = typed;
 		else query[name] = date;
 	}
-	const urlPrefix = prefixOf(params.get('prefix') ?? undefined);
+	const urlPrefix = prefixOf(params.get('prefix') ?? undefined, siteOrigin);
 	if (urlPrefix !== undefined) query.urlPrefix = urlPrefix;
 	return { query, notDates };
 };
@@ -156,6 +165,8 @@ export const queryStringOf = (query: SearchQuery): string => {
 	for (const status of statusFilterOf(query.statuses ?? [])) params.append('status', status);
 	for (const type of valuesOf(query.types ?? [])) params.append('type', type);
 	for (const language of valuesOf(query.languages ?? [])) params.append('lang', language);
+	// Without the origin of the archive, as `filtersVersions()` in `findWording.ts`: `searchOf()` has left out a start of
+	// the URL that is no filter on that origin
 	const urlPrefix = prefixOf(query.urlPrefix);
 	if (urlPrefix !== undefined) params.set('prefix', urlPrefix);
 	if (query.page !== undefined && query.page > 1) params.set('page', String(query.page));
@@ -176,20 +187,25 @@ export const searchHref = (query: SearchQuery): string => {
 };
 
 /**
- * Returns a search text without the spaces around it when it is a URL on nav.no, which opens the page in place of a
- * search. Such a text has no white space, has a `/`, and is read by `navUrlsOf()`. Undefined for any other text,
- * which is searched for as words.
+ * Returns a search text without the spaces around it when it is a URL on nav.no or on `siteOrigin`, which opens the
+ * page in place of a search. Such a text has no white space, has a `/`, and is read by `navUrlsOf()`. Undefined for
+ * any other text, which is searched for as words.
  *
  * @example
  * `pastedUrlOf(' www.nav.no/aap ')` → `'www.nav.no/aap'`, and the same for `'nav.no/aap#hvem'` and `'/aap'`
  *
  * `pastedUrlOf('nav.no')` → `undefined`, and the same for `'aap'`, `'ja/nei'`, `'www.nav.no/aap og dagpenger'` and
  * `'https://example.com/aap'`
+ *
+ * `pastedUrlOf('https://www.ekstern.dev.nav.no/aap', 'https://www.ekstern.dev.nav.no')` → `'https://www.ekstern.dev.nav.no/aap'`
+ *
+ * @param siteOrigin The origin of the URLs in the archive, `archive.siteOrigin`. `https://www.nav.no` when it is not
+ * given.
  */
-export const pastedUrlOf = (text: string): string | undefined => {
+export const pastedUrlOf = (text: string, siteOrigin?: string): string | undefined => {
 	const trimmed = text.trim();
 	if (/\s/u.test(trimmed) || !trimmed.includes('/')) return undefined;
-	return navUrlsOf(trimmed).length > 0 ? trimmed : undefined;
+	return navUrlsOf(trimmed, siteOrigin).length > 0 ? trimmed : undefined;
 };
 
 /**
