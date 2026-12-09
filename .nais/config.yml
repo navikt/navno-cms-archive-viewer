@@ -27,6 +27,13 @@ spec:
   # The login is the ansatt domain's. The app has none of its own (S13 in FEATURES-viewer.md)
   ingresses:
     - {{appOrigin}}
+  gcp:
+    permissions:
+      - resource:
+          apiVersion: resourcemanager.cnrm.cloud.google.com/v1beta1
+          kind: Project
+          name: navno-cms-archive-ingestion-dev
+        role: storage.bucketViewer
   env:
     # The origin that users reach the app at. adapter-node reads it. Without it the app takes the protocol to be https
     - name: ORIGIN
