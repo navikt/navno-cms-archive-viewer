@@ -687,9 +687,9 @@ Step 6 built the preview and the download of a file that a version links to, in 
   frame, the browser shows the sentence.
 - **`ARCHIVE_BUCKET` chooses the store.** `gs://<bucket>` reads Cloud Storage with a token from the metadata server of
   the pod (`createBucketFileStore()` of the package), any other value is a directory (`.local/bucket` in
-  `.env.development`, where `pnpm seed` stores the bytes), and empty means that no file can be opened. A public bucket
-  would change one function, `createBucketFileStore()`: which of the two ways the viewer reads the bucket is the
-  user's (D7).
+  `.env.development`, where `pnpm seed` stores the bytes), and empty means that no file can be opened. On Nais the app
+  reads the bucket as its own Google service account, and `gcp.permissions` in `.nais/config.yml` lets that account
+  read the files: see "Nais".
 - **A file is opened with `file=<id>` in the URL of the page.** It works without the script, and Back closes it. Only
   the components read `file`, so opening a file runs no load function. The opened row has the SHA-256, and a PDF has a
   preview in a frame in the side panel, 480 pixels high, and "Close". The links have `data-sveltekit-reset="false"`, as
@@ -703,11 +703,12 @@ Step 6 built the preview and the download of a file that a version links to, in 
 
 ## Nais
 
-Step 7 wrote the files that run the app on Nais, in dev. **Nothing is deployed, and none of it is tried on Nais:** the
-image, the ingress and its login, `access: read` for OpenSearch (with `POST /_mget`), the token for the bucket, the PDF
-app, the probes, the memory, `ORIGIN` behind the ingress, `autoInstrumentation`, and the workflows on GitHub. What
-waits for the user is the list in section 4 of `PLAN-viewer-step-7.md`, among it the host, the access to the bucket,
-the viewer in `callers` of the PDF app, and the deploy.
+Step 7 wrote the files that run the app on Nais, in dev. **The user deployed the app to dev on 2026-12-09, and what is
+known of it there is what the user reported that day.** The app answered at its host and showed the archive. "Open a
+historical page" found no page until `ARCHIVE_SITE_ORIGIN` was set. An export answered "the PDF service did not
+answer": the viewer was not in `callers` of the PDF app. No file could be downloaded: the grant in `gcp.permissions`
+was wrong, as its rule below has it. Nobody has reported on the probes, the memory, `ORIGIN` behind the ingress or
+`autoInstrumentation`.
 
 - **The `Dockerfile` copies only `build/`, and runs `node build`.** Its base image is the team's `node:26-slim`.
   `build/` is everything the app needs. `.dockerignore` leaves out the tests, the scripts and `.env*`.
@@ -719,8 +720,18 @@ the viewer in `callers` of the PDF app, and the deploy.
   `ARCHIVE_BUCKET` is `gs://navno-cms-archive-replay-test-dev`, the bucket of the same test archive: its indices list
   files whose bytes are only in that bucket. `ARCHIVE_SITE_ORIGIN` is `https://www.ekstern.dev.nav.no`, the origin of
   the URLs in that archive: the replay made them from `publicOrigin` in the ingester's `.nais/vars-dev.yml`.
-  `.nais/config.yml` sets the variable only when the vars file has `archiveSiteOrigin`, and prod needs none. OpenSearch is `cms-archive-prototype` with `access: read`. Nothing in the
-  files gives the app access to the bucket: that is the grant or the public bucket of D7.
+  `.nais/config.yml` sets the variable only when the vars file has `archiveSiteOrigin`, and prod needs none.
+  OpenSearch is `cms-archive-prototype` with `access: read`.
+- **`gcp.permissions` lets the app read the files of every bucket in the team's project.** The grant is
+  `roles/storage.objectViewer` on a resource of the kind `Project` that has no `name`. naiserator writes the reference
+  of a grant as `projects/<team project>`, with the `name` after it when there is one (`formatExternalName()`). So the
+  resource without a name is the team's project, and the name of a bucket gives `projects/<team project>/<bucket>`,
+  which is no project. The role has `storage.objects.get`, which the read of a file needs.
+  `roles/storage.bucketViewer` has only `storage.buckets.get` and `storage.buckets.list`. naiserator passes the role
+  on as it is written, so it starts with `roles/`. On 2026-12-09 the spec had `name: navno-cms-archive-ingestion-dev`
+  and `role: storage.bucketViewer`, and no file could be downloaded in dev. The spec as it is now comes from
+  naiserator's source and Google's list of roles, and was not deployed when this was written. When the bucket refuses
+  a read, the log of the pod has `The bucket <name> answered 403 for files/…`.
 - **`PDF_GENERATOR_URL` is `http://navno-cms-archive-pdf-generator`,** with the PDF app in `accessPolicy.outbound`.
   The other half, the viewer in `callers` of the PDF app, is in the repository of the PDF app.
 - **The probes are `/internal/alive` and `/internal/ready`.** One replica, and the ingester's resources: 50m of CPU and

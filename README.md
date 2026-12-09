@@ -131,6 +131,7 @@ copies `build/` and runs `node build`. `/internal/alive` and `/internal/ready` a
 
 `.nais/config.yml` runs the app with one replica. Nais sets the three OpenSearch variables from `openSearch`, which is
 `cms-archive-prototype` with `access: read`. `PDF_GENERATOR_URL` is `http://navno-cms-archive-pdf-generator`.
+`gcp.permissions` lets the app read the files of the buckets in the team's project.
 `.nais/vars-dev.yml` has the values for dev: the host, and the test archive of the replay, which is the indices with
 the prefix `replay-test-`, the bucket `navno-cms-archive-replay-test-dev`, and URLs on
 `https://www.ekstern.dev.nav.no`.
@@ -148,7 +149,6 @@ The workflows in `.github/workflows/`:
 Before a deploy to dev:
 
 - Set `appOrigin` in `.nais/vars-dev.yml` to a host on `ansatt.dev.nav.no`. It is both the ingress and `ORIGIN`.
-- Give the app access to the bucket in `archiveBucket`. Nothing in `.nais/` does.
 - Add the app to `callers` of the PDF app, in the repository of navno-cms-archive-pdf-generator.
 
 A deploy to prod also needs `.nais/vars-prod.yml`, and the two workflows without `.disabled` at the end of their names.
